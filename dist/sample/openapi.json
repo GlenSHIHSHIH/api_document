@@ -1,0 +1,796 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "(title)",
+    "description": "Sample API — 示範 TypeSpec 基本用法\n包含：CRUD、分頁查詢、共用 Models、Auth Headers",
+    "version": "0.0.0"
+  },
+  "tags": [
+    {
+      "name": "Posts"
+    }
+  ],
+  "paths": {
+    "/posts": {
+      "get": {
+        "operationId": "PostsInterface_list",
+        "summary": "取得文章列表",
+        "description": "取得文章列表（分頁）",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Sample.Common.PageQuery.pageNum"
+          },
+          {
+            "$ref": "#/components/parameters/Sample.Common.PageQuery.pageSize"
+          },
+          {
+            "$ref": "#/components/parameters/PostQuery.status"
+          },
+          {
+            "$ref": "#/components/parameters/PostQuery.authorId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "狀態碼 (200 為成功)",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "回應訊息說明",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "type": "object",
+                      "required": [
+                        "total",
+                        "rows"
+                      ],
+                      "properties": {
+                        "total": {
+                          "type": "integer",
+                          "format": "int64",
+                          "description": "總筆數",
+                          "examples": [
+                            100
+                          ]
+                        },
+                        "pageNum": {
+                          "type": "integer",
+                          "format": "int32",
+                          "description": "當前頁碼 (從 1 開始)",
+                          "examples": [
+                            1
+                          ],
+                          "default": 1
+                        },
+                        "pageSize": {
+                          "type": "integer",
+                          "format": "int32",
+                          "description": "每頁筆數",
+                          "examples": [
+                            20
+                          ],
+                          "default": 20
+                        },
+                        "rows": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Post"
+                          },
+                          "description": "資料清單陣列"
+                        }
+                      },
+                      "description": "回傳資料實體"
+                    }
+                  },
+                  "description": "通用統一 API 成功回應結構"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server could not understand the request due to invalid syntax.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access is unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Posts"
+        ]
+      },
+      "post": {
+        "operationId": "PostsInterface_create",
+        "summary": "建立文章",
+        "description": "建立新文章",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "The request has succeeded and a new resource has been created as a result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "狀態碼 (200 為成功)",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "回應訊息說明",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Post",
+                      "description": "回傳資料實體"
+                    }
+                  },
+                  "description": "通用統一 API 成功回應結構"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server could not understand the request due to invalid syntax.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access is unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Client error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Posts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePostRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/posts/{id}": {
+      "get": {
+        "operationId": "PostsInterface_get",
+        "summary": "取得文章詳情",
+        "description": "取得單一文章詳情",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "狀態碼 (200 為成功)",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "回應訊息說明",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Post",
+                      "description": "回傳資料實體"
+                    }
+                  },
+                  "description": "通用統一 API 成功回應結構"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access is unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The server cannot find the requested resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Posts"
+        ]
+      },
+      "patch": {
+        "operationId": "PostsInterface_update",
+        "summary": "更新文章",
+        "description": "更新文章（部分更新）",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "狀態碼 (200 為成功)",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "回應訊息說明",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Post",
+                      "description": "回傳資料實體"
+                    }
+                  },
+                  "description": "通用統一 API 成功回應結構"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The server could not understand the request due to invalid syntax.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access is unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The server cannot find the requested resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Client error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Posts"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePostRequest"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "PostsInterface_delete",
+        "summary": "刪除文章",
+        "description": "刪除文章",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "code",
+                    "msg",
+                    "data"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "integer",
+                      "format": "int32",
+                      "description": "狀態碼 (200 為成功)",
+                      "examples": [
+                        200
+                      ]
+                    },
+                    "msg": {
+                      "type": "string",
+                      "description": "回應訊息說明",
+                      "examples": [
+                        "success"
+                      ]
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/Sample.Common.StatusResult",
+                      "description": "回傳資料實體"
+                    }
+                  },
+                  "description": "通用統一 API 成功回應結構"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Access is unauthorized.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The server cannot find the requested resource.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Sample.Common.ErrorResponse"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Posts"
+        ]
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "PostQuery.authorId": {
+        "name": "authorId",
+        "in": "query",
+        "required": false,
+        "description": "依作者 ID 篩選",
+        "schema": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "explode": false
+      },
+      "PostQuery.status": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "description": "依狀態篩選",
+        "schema": {
+          "$ref": "#/components/schemas/PostStatus"
+        },
+        "explode": false
+      },
+      "Sample.Common.PageQuery.pageNum": {
+        "name": "pageNum",
+        "in": "query",
+        "required": false,
+        "description": "頁碼 (從 1 開始，預設 1)",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "default": 1
+        },
+        "explode": false
+      },
+      "Sample.Common.PageQuery.pageSize": {
+        "name": "pageSize",
+        "in": "query",
+        "required": false,
+        "description": "每頁筆數 (預設 20，最大 100)",
+        "schema": {
+          "type": "integer",
+          "format": "int32",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        },
+        "explode": false
+      }
+    },
+    "schemas": {
+      "CreatePostRequest": {
+        "type": "object",
+        "required": [
+          "title",
+          "content"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "標題（1–200 字）",
+            "examples": [
+              "Hello TypeSpec"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "內容",
+            "examples": [
+              "這是文章內容..."
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/PostStatus",
+            "description": "初始狀態（預設草稿）",
+            "examples": [
+              "draft"
+            ],
+            "default": "draft"
+          }
+        },
+        "description": "建立文章請求"
+      },
+      "Post": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "content",
+          "status",
+          "authorId",
+          "createdAt",
+          "updatedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int64",
+            "description": "文章 ID",
+            "examples": [
+              1
+            ]
+          },
+          "title": {
+            "type": "string",
+            "description": "標題",
+            "examples": [
+              "Hello TypeSpec"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "內容",
+            "examples": [
+              "這是文章內容..."
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/PostStatus",
+            "description": "文章狀態",
+            "examples": [
+              "published"
+            ]
+          },
+          "authorId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "作者 ID",
+            "examples": [
+              42
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "建立時間 (ISO 8601)",
+            "examples": [
+              "2024-01-01T00:00:00Z"
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "更新時間 (ISO 8601)",
+            "examples": [
+              "2024-06-01T12:00:00Z"
+            ]
+          }
+        },
+        "description": "文章"
+      },
+      "PostStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "published",
+          "archived"
+        ],
+        "description": "文章狀態列舉"
+      },
+      "Sample.Common.ErrorResponse": {
+        "type": "object",
+        "required": [
+          "code",
+          "msg"
+        ],
+        "properties": {
+          "code": {
+            "type": "integer",
+            "format": "int32",
+            "description": "錯誤狀態碼",
+            "examples": [
+              500
+            ]
+          },
+          "msg": {
+            "type": "string",
+            "description": "錯誤訊息說明",
+            "examples": [
+              "系統內部錯誤或驗證失敗"
+            ]
+          },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "詳細錯誤排查資訊 (可選)"
+          }
+        },
+        "description": "統一錯誤回應格式"
+      },
+      "Sample.Common.StatusResult": {
+        "type": "object",
+        "required": [
+          "success",
+          "message"
+        ],
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "description": "是否成功",
+            "examples": [
+              true
+            ]
+          },
+          "message": {
+            "type": "string",
+            "description": "狀態提示訊息",
+            "examples": [
+              "操作成功"
+            ]
+          }
+        },
+        "description": "簡易操作狀態結果"
+      },
+      "UpdatePostRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "標題",
+            "examples": [
+              "Updated Title"
+            ]
+          },
+          "content": {
+            "type": "string",
+            "description": "內容",
+            "examples": [
+              "更新後的內容..."
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/PostStatus",
+            "description": "狀態",
+            "examples": [
+              "published"
+            ]
+          }
+        },
+        "description": "更新文章請求（所有欄位可選）"
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.example.com/v1",
+      "description": "Production",
+      "variables": {}
+    }
+  ]
+}

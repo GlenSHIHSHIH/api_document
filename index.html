@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API 文件預覽 (Scalar + TypeSpec)</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+    <style>
+      body {
+        margin: 0;
+        padding: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Scalar API Reference (本地開發模式，直接讀取本地 node_modules) -->
+    <script
+      id="api-reference"
+      data-url="./tsp-output/@typespec/openapi3/openapi.yaml"
+      data-configuration='{
+        "theme": "purple",
+        "darkMode": true,
+        "showSidebar": true,
+        "searchHotKey": "k",
+        "defaultHttpClient": {
+          "targetKey": "node",
+          "clientKey": "fetch"
+        },
+        "metaData": {
+          "title": "企業級核心服務 API 文件 - Scalar"
+        }
+      }'
+    ></script>
+    <script src="./node_modules/@scalar/api-reference/dist/browser/standalone.js"></script>
+  </body>
+</html>
